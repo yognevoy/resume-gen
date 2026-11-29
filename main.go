@@ -489,6 +489,23 @@ func drawTitleWithPeriod(pdf *fpdf.Fpdf, title, period string) {
 }
 
 func drawJob(pdf *fpdf.Fpdf, job Job) {
+	headerHeight := 6 + lineHeight + 3
+	pdf.SetFont(fontName, "", bodyFontSize)
+	if len(job.Groups) > 0 {
+		group := job.Groups[0]
+		groupHeight := lineHeight + 1
+		if len(group.Bullets) > 0 {
+			lines := pdf.SplitText(group.Bullets[0], bulletTextWidth)
+			groupHeight += float64(len(lines)) * lineHeight
+		}
+		ensureSpace(pdf, headerHeight+groupHeight)
+	} else if len(job.Bullets) > 0 {
+		lines := pdf.SplitText(job.Bullets[0], bulletTextWidth)
+		ensureSpace(pdf, headerHeight+float64(len(lines))*lineHeight)
+	} else {
+		ensureSpace(pdf, headerHeight)
+	}
+
 	pdf.SetTextColor(20, 20, 20)
 	pdf.SetFont(fontName, "B", bodyFontSize)
 	drawTitleWithPeriod(pdf, job.Company, job.Period)
